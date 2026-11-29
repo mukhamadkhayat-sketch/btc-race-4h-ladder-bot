@@ -117,6 +117,16 @@ class LadderBot:
             guard += 1
         return qty
 
+    def _trail_stop_px(self):
+        """Stop price of the profit-tiered trailing stop (integer math)."""
+        peak_profit_bp = 0
+        if self.first_buy_px > 0:
+            peak_profit_bp = (
+                (self.peak_close - self.first_buy_px) * 10000 // self.first_buy_px
+            )
+        trail_bp = WIDE_TRAIL_BP if peak_profit_bp >= TIER_THRESH_BP else TIGHT_TRAIL_BP
+        return self.peak_close * (10000 - trail_bp) // 10000
+
     def on_batch(self, state, batch):
         sym = self.symbol
         close = state.close(sym)
@@ -176,14 +186,7 @@ class LadderBot:
             }]
 
         # --- long: exit on the tiered trailing stop or a sharp reversal ---
-        peak_profit_bp = 0
-        if self.first_buy_px > 0:
-            peak_profit_bp = (
-                (self.peak_close - self.first_buy_px) * 10000 // self.first_buy_px
-            )
-        trail_bp = WIDE_TRAIL_BP if peak_profit_bp >= TIER_THRESH_BP else TIGHT_TRAIL_BP
-        stop_px = self.peak_close * (10000 - trail_bp) // 10000
-        if close < stop_px or (ret30 is not None and ret30 < EXIT_RET_THRESH_BP):
+        if close < self._trail_stop_px() or (ret30 is not None and ret30 < EXIT_RET_THRESH_BP):
             pos_value = state.value(sym, qty_held)
             chunk_units = EXIT_CHUNK_USD * 10 ** self.quote_scale
             if pos_value <= chunk_units * 115 // 100:
