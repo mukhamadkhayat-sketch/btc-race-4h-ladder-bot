@@ -23,9 +23,13 @@ All decisions use only the bars the harness sent. No wall clock, no network,
 no files, no unseeded randomness: every computation is integer arithmetic
 over the bar history, so two runs on the same data produce identical orders.
 
-Official verification (kit grade-local, driver process, 29 Nov 2026 23:1x WIB):
-dev net PnL +1.959 USDC, 27 trades, max drawdown 0.59%, fees 1.361 USDC,
-guardrails met, L1 regrade reproduced byte for byte. Note the builder's own
+Official verification (kit grade-local, driver process, 29 Nov 2026 ~23:10-23:11 WIB,
+two runs, numbers identical):
+dev net PnL +1.959210 USDC, 27 trades, max drawdown 0.59%, fees 1.361 USDC,
+guardrails met, L1 regrade reproduced byte for byte,
+action_log_sha256 f0b7261ba1584a95d92de9e39e8200493c6056e908266e74325504551ea84fe9.
+Local runs used a python3.12 shim as `python3.13` (this VM has no Python 3.13
+or Docker); the server grades with real Python 3.13. Note the builder's own
 backtester read higher (+5.32 USDC / 21 trades): the official harness models
 price impact per fill, so trust the harness figure, not the backtester.
 At 2x fees the official grade is still +0.597 USDC, so the edge is real
